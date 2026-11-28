@@ -1,0 +1,45 @@
+{% extends 'BUSGO/base.html' %}
+{% block title %}Search buses | BUSGO{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">{% include 'BUSGO/_search_form.html' %}</div>
+</section>
+
+<section class="section">
+  <div class="wrap narrow-lg">
+    {% if trips is not None %}
+      <h2>{{ form.cleaned_data.origin }} to {{ form.cleaned_data.destination }}
+        <span class="muted sub">{{ form.cleaned_data.date|date:"D, d M Y" }}</span></h2>
+      {% for t in trips %}
+      <article class="card trip">
+        <div class="trip-main">
+          <h3>{{ t.bus.name }}</h3>
+          <p class="muted">{{ t.bus.bus_type }}</p>
+        </div>
+        <div class="trip-time">
+          <strong>{{ t.departure_time|time:"h:i A" }}</strong>
+          <span class="muted">{{ t.duration }}</span>
+          <strong>{{ t.arrival_time|time:"h:i A" }}</strong>
+        </div>
+        <div class="trip-seats {% if t.seats_left < 6 %}low{% endif %}">{{ t.seats_left }} seats left</div>
+        <div class="trip-book">
+          <div class="price">Rs. {{ t.fare }}<small>per seat</small></div>
+          {% if t.seats_left > 0 %}
+            <a href="{% url 'book' t.id %}" class="btn btn-primary">Select seats</a>
+          {% else %}
+            <span class="btn btn-disabled">Sold out</span>
+          {% endif %}
+        </div>
+      </article>
+      {% empty %}
+      <div class="card empty">
+        <h3>No buses on this date</h3>
+        <p class="muted">Try another date, or check the spelling of the cities.</p>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Enter your route and date above to see available buses.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

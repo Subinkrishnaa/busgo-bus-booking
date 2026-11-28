@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BUSGO | Book bus tickets online{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'BUSGO/style.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a href="{% url 'index' %}" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-1 1.7V19a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-2H6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 2 15V6a2 2 0 0 1 2-2zm0 2v5h16V6H4zm2.5 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm11 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+        </span>
+        <span class="brand-text">BUSGO</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{% url 'index' %}">Book tickets</a>
+        <a href="{% url 'track' %}">Manage booking</a>
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="wrap">
+    {% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p><strong>BUSGO</strong> Comfortable intercity travel, booked in minutes.</p>
+      <p>Support: +91 484 000 5678 &nbsp;|&nbsp; help@busgo.example</p>
+    </div>
+    <div class="wrap copy">&copy; {% now "Y" %} BUSGO. All rights reserved.</div>
+  </footer>
+</body>
+</html>

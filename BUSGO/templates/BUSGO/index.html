@@ -1,0 +1,39 @@
+{% extends 'BUSGO/base.html' %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <h1>Pick your route. Pick your seat. Go.</h1>
+    <p class="lead">Search intercity buses, choose the exact seat you want and get your ticket instantly.</p>
+    {% include 'BUSGO/_search_form.html' %}
+  </div>
+  <div class="road" aria-hidden="true"></div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Popular routes</h2>
+    <div class="grid grid-3">
+      {% for r in routes %}
+      <a class="card route" href="{% url 'search' %}?origin={{ r.origin|urlencode }}&destination={{ r.destination|urlencode }}&date={{ today|date:'Y-m-d' }}">
+        <h3>{{ r.origin }} to {{ r.destination }}</h3>
+        <p class="muted">Buses from <strong>Rs. {{ r.from_fare }}</strong></p>
+        <span class="link">See today's buses</span>
+      </a>
+      {% empty %}
+      <p class="muted">No trips yet. Run the seed command or add trips in the admin panel.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="wrap">
+    <h2>Why travellers book here</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Choose your seat</h3><p>See the live seat map and pick window, aisle or front row yourself.</p></div>
+      <div class="card"><h3>Instant ticket</h3><p>Your reference is ready the moment you confirm. No account needed.</p></div>
+      <div class="card"><h3>Easy changes</h3><p>Look up your booking with your reference and phone number, and cancel in one click.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

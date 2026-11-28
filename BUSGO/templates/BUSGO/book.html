@@ -1,0 +1,98 @@
+{% extends 'BUSGO/base.html' %}
+{% block title %}Select seats | BUSGO{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <h1>{{ trip.origin }} to {{ trip.destination }}</h1>
+    <p class="lead">{{ trip.travel_date|date:"l, d F Y" }} &nbsp;|&nbsp; {{ trip.departure_time|time:"h:i A" }} to {{ trip.arrival_time|time:"h:i A" }} &nbsp;|&nbsp; {{ trip.bus.name }}, {{ trip.bus.bus_type }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <form method="post" class="wrap book-grid" data-fare="{{ trip.fare }}" novalidate>
+    {% csrf_token %}
+    {{ form.seats }}
+
+    <div class="card">
+      <h3>Choose your seats</h3>
+      <div class="legend">
+        <span><i class="seat sample"></i>Available</span>
+        <span><i class="seat sample selected"></i>Selected</span>
+        <span><i class="seat sample taken"></i>Booked</span>
+      </div>
+      {{ form.seats.errors }}
+      <div class="bus-body">
+        <div class="bus-front">Driver</div>
+        {% for row in rows %}
+        <div class="seat-row">
+          {% for s in row %}
+            {% if forloop.counter == 3 %}<span class="aisle"></span>{% endif %}
+            {% if not s %}
+              <span class="seat ghost"></span>
+            {% elif s.taken %}
+              <button type="button" class="seat taken" disabled aria-label="Seat {{ s.no }} booked">{{ s.no }}</button>
+            {% else %}
+              <button type="button" class="seat" data-seat="{{ s.no }}" aria-label="Seat {{ s.no }}">{{ s.no }}</button>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="card summary">
+      <h3>Passenger details</h3>
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="field">{{ form.passenger_name.label_tag }}{{ form.passenger_name }}{{ form.passenger_name.errors }}</div>
+      <div class="field">{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</div>
+      <div class="field">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+
+      <dl class="details">
+        <dt>Seats</dt><dd id="picked">None yet</dd>
+        <dt>Fare per seat</dt><dd>Rs. {{ trip.fare }}</dd>
+        <dt>Total</dt><dd><strong id="total">Rs. 0</strong></dd>
+      </dl>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Confirm booking</button>
+      <p class="muted small">You can book up to 6 seats at once. Pay at boarding.</p>
+    </aside>
+  </form>
+</section>
+
+<script>
+(function () {
+  const MAX = 6;
+  const fare = Number(document.querySelector('.book-grid').dataset.fare);
+  const input = document.getElementById('id_seats');
+  const seats = document.querySelectorAll('.seat[data-seat]');
+  const out = document.getElementById('picked');
+  const total = document.getElementById('total');
+  const chosen = new Set((input.value || '').split(',').filter(Boolean).map(Number));
+
+  function render() {
+    seats.forEach(function (b) {
+      b.classList.toggle('selected', chosen.has(Number(b.dataset.seat)));
+    });
+    const arr = Array.from(chosen).sort(function (a, b) { return a - b; });
+    input.value = arr.join(',');
+    out.textContent = arr.length ? arr.join(', ') : 'None yet';
+    total.textContent = 'Rs. ' + (arr.length * fare);
+  }
+
+  seats.forEach(function (b) {
+    b.addEventListener('click', function () {
+      const n = Number(b.dataset.seat);
+      if (chosen.has(n)) {
+        chosen.delete(n);
+      } else if (chosen.size < MAX) {
+        chosen.add(n);
+      } else {
+        alert('You can select up to 6 seats.');
+      }
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,10 @@
+<form method="get" action="{% url 'search' %}" class="search-bar" novalidate>
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="search-fields">
+    <div class="field">{{ form.origin.label_tag }}{{ form.origin }}{{ form.origin.errors }}</div>
+    <div class="field">{{ form.destination.label_tag }}{{ form.destination }}{{ form.destination.errors }}</div>
+    <div class="field">{{ form.date.label_tag }}{{ form.date }}{{ form.date.errors }}</div>
+    <button type="submit" class="btn btn-primary btn-lg">Search buses</button>
+  </div>
+  <datalist id="cities">{% for c in cities %}<option value="{{ c }}">{% endfor %}</datalist>
+</form>

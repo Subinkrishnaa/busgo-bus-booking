@@ -1,0 +1,17 @@
+{% extends 'BUSGO/base.html' %}
+{% block title %}Manage booking | BUSGO{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1>Manage your booking</h1>
+  <p class="lead">Enter your reference and phone number to see or cancel your ticket.</p>
+</div></section>
+<section class="section"><div class="wrap narrow">
+  <form method="post" class="card form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field">{{ form.reference.label_tag }}{{ form.reference }}{{ form.reference.errors }}</div>
+    <div class="field">{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</div>
+    <button type="submit" class="btn btn-primary btn-lg">Find my ticket</button>
+  </form>
+</div></section>
+{% endblock %}

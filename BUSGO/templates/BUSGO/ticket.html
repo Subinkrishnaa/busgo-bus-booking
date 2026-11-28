@@ -1,0 +1,44 @@
+{% extends 'BUSGO/base.html' %}
+{% block title %}Ticket {{ booking.reference }} | BUSGO{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap narrow">
+    <div class="card ticket">
+      <div class="ticket-top">
+        <div>
+          <p class="muted">Booking reference</p>
+          <p class="ref">{{ booking.reference }}</p>
+        </div>
+        <span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+      </div>
+
+      <div class="route-line">
+        <div><strong>{{ booking.trip.origin }}</strong><span>{{ booking.trip.departure_time|time:"h:i A" }}</span></div>
+        <div class="route-dash" aria-hidden="true"></div>
+        <div><strong>{{ booking.trip.destination }}</strong><span>{{ booking.trip.arrival_time|time:"h:i A" }}</span></div>
+      </div>
+
+      <dl class="details">
+        <dt>Date</dt><dd>{{ booking.trip.travel_date|date:"l, d F Y" }}</dd>
+        <dt>Bus</dt><dd>{{ booking.trip.bus.name }}, {{ booking.trip.bus.bus_type }}</dd>
+        <dt>Registration</dt><dd>{{ booking.trip.bus.registration_number }}</dd>
+        <dt>Passenger</dt><dd>{{ booking.passenger_name }}</dd>
+        <dt>Phone</dt><dd>{{ booking.phone }}</dd>
+        <dt>Seats</dt><dd>{{ booking.seats }} ({{ booking.seat_count }})</dd>
+        <dt>Total fare</dt><dd>Rs. {{ booking.total_fare }}</dd>
+      </dl>
+
+      <div class="actions">
+        <a href="javascript:window.print()" class="btn btn-ghost">Print ticket</a>
+        <a href="{% url 'index' %}" class="btn btn-primary">Book another</a>
+        {% if can_cancel %}
+        <form method="post" action="{% url 'cancel' booking.reference %}" onsubmit="return confirm('Cancel this booking?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Cancel booking</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
